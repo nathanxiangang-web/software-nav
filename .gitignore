@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+.env.production
+.env.*.local
+dist
+coverage
+*.log
+implemented-*.png
+software-nav-home.png
+参考*.png
