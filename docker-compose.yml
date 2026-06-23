@@ -21,7 +21,7 @@ services:
       start_period: 30s
 
   app:
-    image: ${APP_IMAGE:-ghcr.io/your-github-user/software-nav:latest}
+    image: ${APP_IMAGE:-ghcr.io/nathanxiangang-web/software-nav:latest}
     restart: unless-stopped
     depends_on:
       mysql:
