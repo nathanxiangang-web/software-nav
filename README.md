@@ -38,7 +38,7 @@ cp .env.example .env
 2. 修改 `.env`：
 
 ```bash
-APP_IMAGE=ghcr.io/<你的 GitHub 用户名或组织>/<仓库名>:latest
+APP_IMAGE=ghcr.io/nathanxiangang-web/software-nav:latest
 APP_PUBLIC_URL=http://你的服务器IP:3000
 MYSQL_PASSWORD=改成强密码
 MYSQL_ROOT_PASSWORD=改成强密码
@@ -73,8 +73,8 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 仓库已包含 `.github/workflows/docker-image.yml`。推送到 `main` / `master` 或创建 `v*.*.*` 标签后，GitHub Actions 会自动构建并发布镜像到：
 
 ```text
-ghcr.io/<owner>/<repo>:latest
-ghcr.io/<owner>/<repo>:sha-xxxxxxx
+ghcr.io/nathanxiangang-web/software-nav:latest
+ghcr.io/nathanxiangang-web/software-nav:sha-xxxxxxx
 ```
 
 首次使用 GHCR 时，可能需要在 GitHub 包页面把镜像可见性调为 Public，或在部署机器先执行 `docker login ghcr.io`。
