@@ -1,0 +1,21 @@
+[Unit]
+Description=Software Harbor AList Download Catalog
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/software-harbor
+EnvironmentFile=/etc/software-harbor.env
+ExecStart=/usr/bin/node /opt/software-harbor/src/server.js
+Restart=on-failure
+RestartSec=3
+User=software-harbor
+Group=software-harbor
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

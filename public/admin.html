@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>软件港 · 管理后台</title>
+  <link rel="stylesheet" href="/styles.css?v=2.0.4">
+</head>
+<body class="admin-body">
+  <header class="site-header admin-header">
+    <a class="brand" href="/"><span class="brand-mark">S</span><span>软件港</span><small>管理后台</small></a>
+    <div class="admin-header-actions"><span id="sessionState">未登录</span><button id="logoutButton" class="text-button" type="button" hidden>退出</button><a class="back-link" href="/">查看前台 ↗</a></div>
+  </header>
+
+  <main class="admin-shell">
+    <section class="admin-login" id="loginView">
+      <div class="login-copy">
+        <p class="eyebrow"><span></span> ADMIN CONSOLE</p>
+        <h1>管理你的<br><em>软件目录</em></h1>
+        <p>后台使用独立管理员账号登录，与 AList 账号完全分开。登录成功后浏览器仅保存 8 小时 HttpOnly 会话，不保存管理员密码。</p>
+      </div>
+      <form class="login-card" id="loginForm">
+        <div class="login-icon">↗</div>
+        <h2>管理员登录</h2>
+        <p>使用软件港管理员账号进入后台</p>
+        <label class="field-label" for="adminUsername">管理员账号</label>
+        <input id="adminUsername" type="text" autocomplete="username" value="admin" required>
+        <label class="field-label" for="adminPassword">管理员密码</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" placeholder="输入密码" required>
+        <button class="sync-button" id="loginButton" type="submit"><strong>登录后台</strong><span>→</span></button>
+        <p class="form-message" id="loginMessage" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="admin-dashboard" id="dashboardView" hidden>
+      <div class="dashboard-heading">
+        <div><p class="eyebrow"><span></span> OVERVIEW</p><h1>运行总览</h1><p id="lastUpdated">正在读取服务状态…</p></div>
+        <button class="refresh-button" id="refreshButton" type="button">刷新数据</button>
+      </div>
+
+      <div class="metric-grid">
+        <article class="metric-card accent"><span>软件条目</span><strong id="metricSoftware">—</strong><small id="metricCategories">— 个分类</small></article>
+        <article class="metric-card"><span>软件版本</span><strong id="metricReleases">—</strong><small>Release 记录</small></article>
+        <article class="metric-card"><span>下载文件</span><strong id="metricAssets">—</strong><small id="metricSize">—</small></article>
+        <article class="metric-card warning"><span>待管理员确认</span><strong id="metricReview">—</strong><small id="metricMissing">— 个失效文件</small></article>
+      </div>
+
+      <div class="admin-layout">
+        <div class="admin-primary">
+          <section class="dashboard-panel connection-panel">
+            <div class="panel-heading"><div><span class="status-dot" id="connectionDot"></span><h2>AList 连接设置</h2></div><span class="status-chip" id="connectionChip">未配置</span></div>
+            <p>使用只读专用账号连接 AList。密码经 AES-256-GCM 加密后存入 PostgreSQL，不会返回浏览器。</p>
+            <div class="connection-summary" id="alistSummary" hidden>
+              <dl><div><dt>AList 地址</dt><dd id="savedAlistUrl">—</dd></div><div><dt>同步目录</dt><dd id="savedAlistPath">—</dd></div><div><dt>专用账号</dt><dd id="savedAlistUsername">—</dd></div><div><dt>密码</dt><dd id="savedPasswordState">—</dd></div></dl>
+              <div class="connection-summary-actions"><button id="testSavedConnectionButton" type="button">测试已保存连接</button><button id="editConnectionButton" class="primary-small" type="button">编辑连接</button></div>
+            </div>
+            <form id="alistForm" class="connection-form" hidden>
+              <label><span>AList 地址</span><input id="alistUrl" type="url" placeholder="https://pan.example.com" required></label>
+              <label><span>同步目录</span><input id="alistPath" type="text" placeholder="/软件" required></label>
+              <label><span>AList 专用账号</span><input id="alistUsername" type="text" autocomplete="off" required></label>
+              <label><span>AList 密码</span><input id="alistPassword" type="password" autocomplete="new-password" placeholder="输入 AList 密码"></label>
+              <div class="connection-actions"><button id="cancelConnectionButton" type="button" hidden>取消</button><button id="testConnectionButton" type="button">测试当前填写</button><button id="saveConnectionButton" class="primary-small" type="submit">添加连接</button></div>
+            </form>
+            <p id="connectionMessage" class="form-message connection-message" role="status"></p>
+          </section>
+          <section class="dashboard-panel sync-panel">
+            <div class="panel-heading"><div><span class="status-dot" id="statusDot"></span><h2>目录同步</h2></div><span class="status-chip" id="statusChip">读取中</span></div>
+            <p>自动任务每 6 小时扫描并应用一次；手动操作仍会先预览再确认。同步只更新 PostgreSQL 索引，不会修改网盘文件。</p>
+            <div class="service-strip"><div><span>AList</span><strong id="alistState">—</strong></div><div><span>同步目录</span><strong id="sourcePath">—</strong></div><div><span>上次同步</span><strong id="lastSyncAt">—</strong></div><div><span>下次自动同步</span><strong id="nextSyncAt">—</strong></div></div>
+            <div class="sync-actions"><button class="sync-button" id="syncButton" type="button"><span class="sync-icon">↻</span><span><strong>扫描目录并预览</strong><small>不会立即改公开目录</small></span></button><button class="primary-small" id="applySyncButton" type="button" hidden>确认应用本次变更</button></div>
+            <div class="sync-result" id="syncResult" hidden></div>
+            <div class="sync-change-list" id="syncChanges" hidden></div>
+          </section>
+
+          <section class="dashboard-panel review-panel">
+            <div class="panel-heading"><div><h2>待确认中心</h2><span class="panel-count" id="reviewCount">—</span></div><button id="refreshReviews" type="button">刷新</button></div>
+            <p>低置信度、无法识别版本或架构的文件不会自动发布，请确认后进入前台。</p>
+            <div id="reviewRows" class="review-rows"></div>
+          </section>
+
+          <section class="dashboard-panel software-panel">
+            <div class="panel-heading"><div><h2>软件清单</h2><span class="panel-count" id="softwareCount">—</span></div></div>
+            <div class="admin-filters">
+              <input id="softwareSearch" type="search" placeholder="搜索软件名称、简介或路径">
+              <select id="categoryFilter" aria-label="分类"><option value="">全部分类</option></select>
+              <select id="statusFilter" aria-label="软件状态"><option value="">全部状态</option><option value="active">正常</option><option value="pending_review">待确认</option><option value="disabled">已停用</option><option value="archived">已归档</option></select>
+            </div>
+            <div class="software-table-wrap">
+              <table class="software-table"><thead><tr><th>软件</th><th>分类</th><th>版本 / 文件</th><th>状态</th><th></th></tr></thead><tbody id="softwareRows"></tbody></table>
+            </div>
+            <div class="table-footer"><span id="pageSummary">—</span><div><button id="prevPage" type="button">上一页</button><button id="nextPage" type="button">下一页</button></div></div>
+          </section>
+        </div>
+
+        <aside class="admin-secondary">
+          <section class="dashboard-panel health-panel">
+            <div class="panel-heading"><h2>服务状态</h2><span class="live-badge">LIVE</span></div>
+            <dl><div><dt>应用服务</dt><dd id="appHealth">—</dd></div><div><dt>数据库</dt><dd id="databaseHealth">—</dd></div><div><dt>AList 凭据</dt><dd id="credentialMode">—</dd></div><div><dt>同步任务</dt><dd id="syncState">—</dd></div><div><dt>自动同步</dt><dd id="automaticSyncState">—</dd></div></dl>
+          </section>
+          <section class="dashboard-panel category-panel"><div class="panel-heading"><h2>分类分布</h2></div><div id="categoryBars" class="category-bars"></div></section>
+          <section class="dashboard-panel history-panel"><div class="panel-heading"><h2>同步历史</h2></div><div id="syncHistory" class="sync-history"></div></section>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <dialog id="editorDialog" class="editor-dialog">
+    <form method="dialog" class="editor-shell"><header><div><span class="eyebrow">CATALOG EDITOR</span><h2 id="editorTitle">编辑软件</h2></div><button value="cancel" aria-label="关闭">×</button></header><div id="editorContent"></div></form>
+  </dialog>
+  <script type="module" src="/admin.js?v=2.0.4"></script>
+</body>
+</html>

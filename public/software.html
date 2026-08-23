@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="软件详情与下载">
+  <title>软件详情 · 软件港</title>
+  <link rel="stylesheet" href="/styles.css?v=2.0.4">
+</head>
+<body class="detail-body">
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark">S</span><span>软件港</span></a>
+    <a class="back-link" href="/#catalog">← 返回软件库</a>
+  </header>
+
+  <main class="detail-main" id="detailMain" hidden>
+    <nav class="detail-breadcrumb" aria-label="面包屑">
+      <a href="/">首页</a><span>/</span><a href="/#catalog">软件库</a><span>/</span><strong id="breadcrumbName">详情</strong>
+    </nav>
+
+    <section class="detail-hero">
+      <div class="detail-file-icon file-icon" id="detailIcon"><span>FILE</span></div>
+      <div class="detail-title">
+        <div class="detail-kicker"><span id="detailCategory">分类</span><span id="detailStatus"></span></div>
+        <h1 id="detailName">软件名称</h1>
+        <p id="detailSummary"></p>
+        <div class="detail-tags" id="detailTags"></div>
+      </div>
+      <div class="detail-actions">
+        <a class="detail-download-primary" id="primaryDownload" href="#">立即下载 <span>↓</span></a>
+        <small id="primaryFileMeta"></small>
+      </div>
+    </section>
+
+    <section class="detail-meta" id="detailMeta"></section>
+
+    <div class="detail-layout">
+      <article class="detail-description">
+        <p class="eyebrow"><span></span> 软件介绍</p>
+        <div class="markdown-content" id="descriptionContent"></div>
+      </article>
+      <aside class="detail-assets">
+        <div class="detail-aside-heading">
+          <div><p class="eyebrow"><span></span> 下载资源</p><h2>文件列表</h2></div>
+          <span id="assetCount">0 个文件</span>
+        </div>
+        <div id="assetList"></div>
+      </aside>
+    </div>
+    <section class="release-history">
+      <div class="detail-aside-heading"><div><p class="eyebrow"><span></span> RELEASES</p><h2>历史版本</h2></div><span id="releaseCount">0 个版本</span></div>
+      <div id="releaseList" class="release-list"></div>
+    </section>
+  </main>
+
+  <main class="detail-error" id="detailError" hidden>
+    <span>!</span><h1>无法打开软件详情</h1><p id="detailErrorText">条目不存在或已经更新。</p><a class="primary-button" href="/#catalog">返回软件库</a>
+  </main>
+  <script type="module" src="/software.js?v=2.0.4"></script>
+</body>
+</html>

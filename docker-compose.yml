@@ -1,60 +1,101 @@
+name: software-harbor
+
 services:
-  mysql:
-    image: mysql:8.4
+  db:
+    image: postgres:18.4-alpine
+    container_name: software-harbor-db
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-software_nav}
-      MYSQL_USER: ${MYSQL_USER:-software_nav}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_root_password}
-      TZ: ${TZ:-Asia/Shanghai}
-    command:
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
+      POSTGRES_DB: software_harbor
+      POSTGRES_USER: software_harbor
+      POSTGRES_PASSWORD: "${SOFTWARE_HARBOR_DB_PASSWORD:?请先生成 .env}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - ./postgres-data:/var/lib/postgresql:Z
+    networks:
+      - db-net
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      test: ["CMD-SHELL", "pg_isready -U software_harbor -d software_harbor"]
       interval: 10s
       timeout: 5s
-      retries: 20
-      start_period: 30s
+      retries: 10
+      start_period: 20s
+    shm_size: 256mb
+    stop_grace_period: 1m
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
 
   app:
-    image: ${APP_IMAGE:-ghcr.io/nathanxiangang-web/software-nav:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: software-harbor:2.0.4
+    container_name: software-harbor
     restart: unless-stopped
     depends_on:
-      mysql:
+      db:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      DATABASE_URL: mysql://${MYSQL_USER:-software_nav}:${MYSQL_PASSWORD:-change_me}@mysql:3306/${MYSQL_DATABASE:-software_nav}
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?ADMIN_PASSWORD_HASH is required}
-      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?ADMIN_SESSION_SECRET is required}
-      NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME:-电脑常用软件导航站}
-      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:${APP_PORT:-3000}}
-      RUN_DB_PUSH: ${RUN_DB_PUSH:-true}
-      RUN_DB_SEED: ${RUN_DB_SEED:-false}
-      TZ: ${TZ:-Asia/Shanghai}
-    ports:
-      - "${APP_PORT:-3000}:3000"
+      HOST: 0.0.0.0
+      PORT: 8787
+      TRUST_PROXY: "true"
+      DATABASE_URL: "postgresql://software_harbor:${SOFTWARE_HARBOR_DB_PASSWORD}@db:5432/software_harbor"
+      DATABASE_SSL: disable
+      DATABASE_POOL_MAX: 10
+      ADMIN_USERNAME: "${SOFTWARE_HARBOR_ADMIN_USERNAME:-admin}"
+      ADMIN_PASSWORD_HASH: "${SOFTWARE_HARBOR_ADMIN_PASSWORD_HASH:?请先生成 .env}"
+      ADMIN_SESSION_SECRET: "${SOFTWARE_HARBOR_SESSION_SECRET:?请先生成 .env}"
+      CREDENTIAL_ENCRYPTION_KEY: "${SOFTWARE_HARBOR_CREDENTIAL_KEY:?请先生成 .env}"
+      ALIST_BASE_URL: "${SOFTWARE_HARBOR_ALIST_URL:-http://alist:5244}"
+      ALIST_SOURCE_PATH: "${SOFTWARE_HARBOR_ALIST_PATH:-/软件}"
+      ALIST_CLIENT_ID: software-harbor-public
+      ALIST_TIMEOUT_MS: 30000
+      ALIST_MAX_DEPTH: 12
+      AUTO_SYNC_ENABLED: "true"
+      AUTO_SYNC_INTERVAL_HOURS: "6"
+      AUTO_SYNC_RUN_ON_STARTUP: "false"
+    networks:
+      - traefik
+      - db-net
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
+      - "traefik.enable=true"
+      - "traefik.docker.network=my-servers_app-net"
+      - "traefik.http.routers.software-harbor.rule=Host(`${SOFTWARE_HARBOR_HOST:-soft.netioi.com}`)"
+      - "traefik.http.routers.software-harbor.entrypoints=websecure"
+      - "traefik.http.routers.software-harbor.tls.certresolver=myresolver"
+      - "traefik.http.routers.software-harbor.middlewares=software-harbor-security@docker,software-harbor-compress@docker"
+      - "traefik.http.services.software-harbor.loadbalancer.server.port=8787"
+      - "traefik.http.services.software-harbor.loadbalancer.healthcheck.path=/api/health"
+      - "traefik.http.services.software-harbor.loadbalancer.healthcheck.interval=30s"
+      - "traefik.http.services.software-harbor.loadbalancer.healthcheck.timeout=5s"
+      - "traefik.http.middlewares.software-harbor-compress.compress=true"
+      - "traefik.http.middlewares.software-harbor-security.headers.contenttypenosniff=true"
+      - "traefik.http.middlewares.software-harbor-security.headers.framedeny=true"
+      - "traefik.http.middlewares.software-harbor-security.headers.referrerpolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.software-harbor-security.headers.stsseconds=31536000"
+      - "traefik.http.middlewares.software-harbor-security.headers.permissionspolicy=geolocation=(),camera=(),microphone=()"
+      - "traefik.http.middlewares.software-harbor-security.headers.contentsecuritypolicy=default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 
-  caddy:
-    image: caddy:2-alpine
-    profiles: ["proxy"]
-    restart: unless-stopped
-    depends_on:
-      - app
-    ports:
-      - "${HTTP_PORT:-80}:80"
-      - "${HTTPS_PORT:-443}:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-
-volumes:
-  mysql_data:
-  caddy_data:
-  caddy_config:
+networks:
+  traefik:
+    external: true
+    name: my-servers_app-net
+  db-net:
+    internal: true

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="从可信网盘目录同步的软件资源下载站">
+  <title>软件港 · 干净、直接的软件下载</title>
+  <link rel="stylesheet" href="/styles.css?v=2.0.4">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="软件港首页">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span>软件港</span>
+    </a>
+    <nav class="header-nav" aria-label="主导航">
+      <a href="#catalog">软件库</a>
+      <a href="#about">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> AList 同步资源目录</p>
+        <h1>需要的软件，<br><em>在这里直接拿走。</em></h1>
+        <p class="hero-subtitle">从网盘目录自动整理的软件资源库。清晰分类、快速检索，没有绕路的下载体验。</p>
+        <a class="primary-button" href="#catalog">浏览全部资源 <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-panel" aria-label="资源库概览">
+        <div class="panel-orbit orbit-one"></div>
+        <div class="panel-orbit orbit-two"></div>
+        <div class="panel-center">
+          <span class="panel-icon">↓</span>
+          <strong id="heroTotal">—</strong>
+          <small>可用软件</small>
+        </div>
+        <div class="floating-tag tag-one">安全直达</div>
+        <div class="floating-tag tag-two">自动同步</div>
+        <div class="floating-tag tag-three">分类清晰</div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="资源统计">
+      <div><strong id="statFiles">—</strong><span>软件条目</span></div>
+      <div><strong id="statCategories">—</strong><span>内容分类</span></div>
+      <div><strong id="statUpdated">—</strong><span>最近同步</span></div>
+    </section>
+
+    <section class="catalog-section" id="catalog">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> 资源目录</p>
+          <h2>找到你要的工具</h2>
+        </div>
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="搜索软件名、格式或文件夹" autocomplete="off">
+          <kbd>Ctrl K</kbd>
+        </label>
+      </div>
+
+      <div class="category-row" id="categoryRow" aria-label="分类筛选"></div>
+      <div class="results-meta"><span id="resultsCount">正在读取资源…</span><button id="clearFilters" type="button" hidden>清除筛选</button></div>
+      <div class="catalog-grid" id="catalogGrid" aria-live="polite"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <span>⌕</span><h3>没有匹配的资源</h3><p>换一个关键词，或尝试其他分类。</p>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div>
+        <p class="eyebrow light"><span></span> 简单可靠</p>
+        <h2>文件留在网盘，<br>目录保持新鲜。</h2>
+      </div>
+      <p>本站只整理并展示 AList 目录，不复制文件，也不缓存临时下载地址。管理员一键同步后，新增、更新和移除的资源会准确反映在这里。</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="/"><span class="brand-mark">S</span><span>软件港</span></a>
+    <p>由 AList 提供文件服务</p>
+    <a href="/admin.html">管理入口</a>
+  </footer>
+  <script type="module" src="/app.js?v=2.0.4"></script>
+</body>
+</html>
